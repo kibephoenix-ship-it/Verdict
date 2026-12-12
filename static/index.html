@@ -143,10 +143,8 @@
 
     <!-- Top Navigation Bar -->
     <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between z-20">
-        <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-amber flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <i data-lucide="gavel" class="w-5 h-5 text-white"></i>
-            </div>
+        <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none" aria-label="Verdict home">
+            <img src="/static/verdict-logo.jpeg" alt="Verdict logo" class="w-11 h-11 rounded-xl object-cover shadow-lg ring-1 ring-white/10 group-hover:scale-105 transition-transform">
             <span class="font-display font-extrabold text-xl tracking-wider text-white">VERDICT</span>
         </button>
 
