@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdict — AI Party & Daily Survival</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="top-bar">
+      <div class="brand">VERDICT</div>
+      <div id="room-badge" class="badge hidden"></div>
+    </header>
+
+    <section id="view-home" class="card">
+      <h1>Survive the scenario. Get roasted by AI.</h1>
+      <p class="muted">No accounts. Spin up a room link for friends or play today's solo challenge.</p>
+      <div class="actions">
+        <button id="btn-create-room" class="btn primary">Create Party Room</button>
+        <button id="btn-daily-solo" class="btn secondary">Play Daily Solo</button>
+      </div>
+      <div class="join-row">
+        <input id="join-code-input" type="text" maxlength="4" placeholder="4-LETTER CODE" />
+        <button id="btn-join-code" class="btn ghost">Join</button>
+      </div>
+    </section>
+
+    <section id="view-nickname" class="card hidden">
+      <h2>Pick a nickname</h2>
+      <input id="nickname-input" type="text" maxlength="16" placeholder="Your name in the room" />
+      <button id="btn-enter-room" class="btn primary">Enter Room</button>
+    </section>
+
+    <section id="view-lobby" class="card hidden">
+      <h2>Party Lobby</h2>
+      <p class="muted">Share this link so friends can join on their phones:</p>
+      <div class="invite-box">
+        <input id="invite-link-input" type="text" readonly />
+        <button id="btn-copy-link" class="btn secondary">Copy Link</button>
+      </div>
+      <ul id="player-list" class="players"></ul>
+      <button id="btn-start-round" class="btn primary hidden">Start Round</button>
+      <p id="waiting-host-msg" class="muted hidden">Waiting for the host to start the round...</p>
+    </section>
+
+    <section id="view-pitch" class="card hidden">
+      <div class="hud">
+        <span id="timer-display" class="timer">25s</span>
+        <span id="submit-status" class="muted">0 submitted</span>
+      </div>
+      <h2 id="scenario-text"></h2>
+      <textarea id="pitch-input" rows="4" placeholder="Type your wildest survival plan or excuse..."></textarea>
+      <button id="btn-submit-pitch" class="btn primary">Lock In Pitch</button>
+    </section>
+
+    <section id="view-judging" class="card hidden">
+      <h2>The Judge is deliberating...</h2>
+      <p class="muted">Scoring creativity, logic, and sheer audacity.</p>
+    </section>
+
+    <section id="view-verdict" class="card hidden">
+      <div id="winner-banner" class="winner"></div>
+      <p id="judge-summary" class="quote"></p>
+      <div id="verdict-cards" class="verdicts"></div>
+      <div class="actions">
+        <button id="btn-share-verdict" class="btn secondary">Share Scorecard</button>
+        <button id="btn-play-again" class="btn primary">Next Round</button>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
