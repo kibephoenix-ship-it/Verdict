@@ -1,74 +1,1306 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verdict — AI Party & Daily Survival</title>
-  <link rel="stylesheet" href="/static/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERDICT — AI Party & Daily Survival</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for Winner Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        charcoal: '#121216',
+                        card: '#18181f',
+                        crimson: {
+                            DEFAULT: '#ff2a5f',
+                            glow: 'rgba(255, 42, 95, 0.35)'
+                        },
+                        amber: {
+                            DEFAULT: '#ffb703',
+                            glow: 'rgba(255, 183, 3, 0.35)'
+                        },
+                        emerald: {
+                            DEFAULT: '#10b981',
+                            glow: 'rgba(16, 185, 129, 0.35)'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'gavel': 'gavel 1.2s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.35s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        gavel: {
+                            '0%, 100%': { transform: 'rotate(-18deg)' },
+                            '50%': { transform: 'rotate(22deg)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(18px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(255, 42, 95, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(255, 183, 3, 0.06) 0%, transparent 45%);
+        }
+
+        .glass-panel {
+            background: rgba(24, 24, 31, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .crimson-glow {
+            box-shadow: 0 0 28px rgba(255, 42, 95, 0.3);
+        }
+
+        .amber-glow {
+            box-shadow: 0 0 24px rgba(255, 183, 3, 0.25);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+    </style>
 </head>
-<body>
-  <main class="shell">
-    <header class="top-bar">
-      <div class="brand">VERDICT</div>
-      <div id="room-badge" class="badge hidden"></div>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-crimson selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between z-20">
+        <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-amber flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                <i data-lucide="gavel" class="w-5 h-5 text-white"></i>
+            </div>
+            <span class="font-display font-extrabold text-xl tracking-wider text-white">VERDICT</span>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="header-mode-badge" class="hidden px-3 py-1 rounded-full text-xs font-mono font-semibold bg-zinc-800/90 text-zinc-300 border border-zinc-700/80">
+                SOLO DAILY
+            </span>
+            <button onclick="toggleHowToPlay()" class="p-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-zinc-800 transition-colors" title="How to Play">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+            </button>
+        </div>
     </header>
 
-    <section id="view-home" class="card">
-      <h1>Survive the scenario. Get roasted by AI.</h1>
-      <p class="muted">No accounts. Spin up a room link for friends or play today's solo challenge.</p>
-      <div class="actions">
-        <button id="btn-create-room" class="btn primary">Create Party Room</button>
-        <button id="btn-daily-solo" class="btn secondary">Play Daily Solo</button>
-      </div>
-      <div class="join-row">
-        <input id="join-code-input" type="text" maxlength="4" placeholder="4-LETTER CODE" />
-        <button id="btn-join-code" class="btn ghost">Join</button>
-      </div>
-    </section>
+    <!-- Main Dynamic Viewport -->
+    <main id="app-container" class="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 py-4 flex flex-col justify-center">
+        
+        <!-- 1. LANDING SCREEN -->
+        <section id="screen-landing" class="animate-slide-up text-center space-y-8 my-auto py-6">
+            <div id="ai-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-crimson/10 border border-crimson/30 text-crimson text-xs font-mono font-bold uppercase tracking-widest animate-float">
+                <span class="w-2 h-2 rounded-full bg-crimson animate-ping"></span>
+                AI Judgment Engine Online
+            </div>
 
-    <section id="view-nickname" class="card hidden">
-      <h2>Pick a nickname</h2>
-      <input id="nickname-input" type="text" maxlength="16" placeholder="Your name in the room" />
-      <button id="btn-enter-room" class="btn primary">Enter Room</button>
-    </section>
+            <div class="space-y-4">
+                <h1 class="font-display font-extrabold text-6xl sm:text-7xl md:text-8xl tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-100 to-zinc-500">
+                    VERDICT
+                </h1>
+                <p class="text-xl sm:text-2xl font-semibold text-zinc-100 max-w-xl mx-auto">
+                    Survive the scenario. <span class="text-crimson">Get roasted by AI.</span>
+                </p>
+                <p class="text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed">
+                    No accounts. Spin up a room link for friends or play today's solo challenge.
+                </p>
+            </div>
 
-    <section id="view-lobby" class="card hidden">
-      <h2>Party Lobby</h2>
-      <p class="muted">Share this link so friends can join on their phones:</p>
-      <div class="invite-box">
-        <input id="invite-link-input" type="text" readonly />
-        <button id="btn-copy-link" class="btn secondary">Copy Link</button>
-      </div>
-      <ul id="player-list" class="players"></ul>
-      <button id="btn-start-round" class="btn primary hidden">Start Round</button>
-      <p id="waiting-host-msg" class="muted hidden">Waiting for the host to start the round...</p>
-    </section>
+            <!-- Primary CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-lg mx-auto pt-2">
+                <button onclick="openNicknameModal('party')" class="w-full sm:w-1/2 py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson to-rose-600 hover:from-rose-500 hover:to-crimson text-white font-bold text-base shadow-lg crimson-glow transform hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2.5">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    Create Party Room
+                </button>
+                <button onclick="openNicknameModal('solo')" class="w-full sm:w-1/2 py-4 px-6 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-base border border-zinc-700/80 hover:border-amber/60 shadow-lg transform hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2.5">
+                    <i data-lucide="flame" class="w-5 h-5 text-amber"></i>
+                    Play Daily Solo
+                </button>
+            </div>
 
-    <section id="view-pitch" class="card hidden">
-      <div class="hud">
-        <span id="timer-display" class="timer">25s</span>
-        <span id="submit-status" class="muted">0 submitted</span>
-      </div>
-      <h2 id="scenario-text"></h2>
-      <textarea id="pitch-input" rows="4" placeholder="Type your wildest survival plan or excuse..."></textarea>
-      <button id="btn-submit-pitch" class="btn primary">Lock In Pitch</button>
-    </section>
+            <!-- Join Existing Room Quick Bar -->
+            <div class="pt-4 max-w-sm mx-auto">
+                <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 focus-within:border-zinc-600 transition-colors">
+                    <input id="quick-room-code" type="text" maxlength="4" placeholder="HAVE A ROOM CODE?" class="w-full bg-transparent px-3.5 py-2 text-sm font-mono uppercase tracking-widest text-white placeholder-zinc-500 focus:outline-none">
+                    <button onclick="joinWithCode()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase tracking-wider text-zinc-200 transition-colors shrink-0">
+                        Join
+                    </button>
+                </div>
+            </div>
 
-    <section id="view-judging" class="card hidden">
-      <h2>The Judge is deliberating...</h2>
-      <p class="muted">Scoring creativity, logic, and sheer audacity.</p>
-    </section>
+            <!-- Social Proof / Feature Pills -->
+            <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto pt-4 text-left">
+                <div class="p-3.5 rounded-2xl bg-zinc-900/50 border border-zinc-800/80">
+                    <div class="text-amber font-mono font-bold text-xs mb-1">01 // PITCH</div>
+                    <div class="text-xs text-zinc-400">25 seconds to bullshit your way out of doom.</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-zinc-900/50 border border-zinc-800/80">
+                    <div class="text-crimson font-mono font-bold text-xs mb-1">02 // ROAST</div>
+                    <div class="text-xs text-zinc-400">Ruthless AI judge dissects your terrible logic.</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-zinc-900/50 border border-zinc-800/80">
+                    <div class="text-emerald font-mono font-bold text-xs mb-1">03 // SURVIVE</div>
+                    <div class="text-xs text-zinc-400">Outscore friends or die dramatically trying.</div>
+                </div>
+            </div>
+        </section>
 
-    <section id="view-verdict" class="card hidden">
-      <div id="winner-banner" class="winner"></div>
-      <p id="judge-summary" class="quote"></p>
-      <div id="verdict-cards" class="verdicts"></div>
-      <div class="actions">
-        <button id="btn-share-verdict" class="btn secondary">Share Scorecard</button>
-        <button id="btn-play-again" class="btn primary">Next Round</button>
-      </div>
-    </section>
-  </main>
-  <script src="/static/app.js"></script>
+        <!-- 2. NICKNAME / ENTER MODAL SCREEN -->
+        <section id="screen-nickname" class="hidden animate-slide-up max-w-md w-full mx-auto">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between">
+                    <span id="nickname-mode-label" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-crimson/15 text-crimson border border-crimson/30">
+                        PARTY HOST
+                    </span>
+                    <button onclick="goHome()" class="text-zinc-500 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-1.5">
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Who is facing the Judge?</h2>
+                    <p class="text-sm text-zinc-400">Pick a display name for the courtroom docket.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">Your Nickname</label>
+                        <div class="relative">
+                            <input id="player-nickname-input" type="text" maxlength="18" placeholder="e.g. CaptainPanic" 
+                                class="w-full px-4 py-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 focus:border-crimson text-white font-semibold text-base placeholder-zinc-600 focus:outline-none transition-colors"
+                                onkeydown="if(event.key === 'Enter') confirmNickname()">
+                            <button onclick="randomizeNickname()" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-zinc-400 hover:text-amber hover:bg-zinc-800 transition-colors" title="Randomize Name">
+                                <i data-lucide="dices" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="room-code-input-wrapper" class="hidden">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">Room Code</label>
+                        <input id="modal-room-code" type="text" maxlength="4" placeholder="ABCD" 
+                            class="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-zinc-800 focus:border-amber text-amber font-mono font-bold uppercase tracking-widest text-base placeholder-zinc-600 focus:outline-none">
+                    </div>
+
+                    <button onclick="confirmNickname()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson to-rose-600 hover:from-rose-500 hover:to-crimson text-white font-bold text-base shadow-lg crimson-glow transition-all flex items-center justify-center gap-2">
+                        <span id="enter-room-btn-text">Enter Room</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PARTY LOBBY SCREEN -->
+        <section id="screen-lobby" class="hidden animate-slide-up space-y-6">
+            <!-- Room Header Card -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-mono text-zinc-400 uppercase tracking-wider mb-1">
+                            <span>Room Code</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald"></span>
+                            <span class="text-emerald">Live Lobby</span>
+                        </div>
+                        <div id="lobby-room-code" class="font-mono font-extrabold text-3xl sm:text-4xl tracking-widest text-white">
+                            VRD-842
+                        </div>
+                    </div>
+
+                    <!-- Shareable Link Copy Box -->
+                    <div class="flex items-center gap-2 bg-zinc-950/90 p-2 rounded-2xl border border-zinc-800">
+                        <span id="lobby-share-url" class="text-xs font-mono text-zinc-400 px-2 truncate max-w-[160px] sm:max-w-[200px]">
+                            verdict.gg/r/VRD842
+                        </span>
+                        <button onclick="copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0">
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-amber"></i>
+                            Copy Link
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Round Timer Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900/70 p-3.5 rounded-2xl border border-zinc-800/80">
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span class="text-zinc-500 font-mono mr-1">Timer:</span>
+                        <button onclick="setRoundDuration(25)" data-dur="25" class="dur-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-crimson text-white">25s</button>
+                        <button onclick="setRoundDuration(45)" data-dur="45" class="dur-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-zinc-800 text-zinc-400 hover:text-white">45s</button>
+                        <button onclick="setRoundDuration(60)" data-dur="60" class="dur-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-zinc-800 text-zinc-400 hover:text-white">60s</button>
+                    </div>
+                </div>
+
+                <!-- Connected Players Grid -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                            Connected Survivors (<span id="lobby-player-count">1</span>/8)
+                        </h3>
+                        <span class="text-xs text-zinc-500">Ready for judgment</span>
+                    </div>
+                    <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Dynamically Populated -->
+                    </div>
+                </div>
+
+                <!-- Start Action -->
+                <div id="lobby-host-action" class="pt-2">
+                    <button onclick="startRound()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson to-rose-600 hover:from-rose-500 hover:to-crimson text-white font-bold text-base shadow-lg crimson-glow transition-all flex items-center justify-center gap-2.5">
+                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                        Start Round
+                    </button>
+                </div>
+
+                <div id="lobby-guest-waiting" class="hidden pt-2 text-center p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                    <div class="flex items-center justify-center gap-2 text-amber font-semibold text-sm">
+                        <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                        Waiting for host to start the round...
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-1">Only the host can start the round.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ACTIVE ROUND SCREEN -->
+        <section id="screen-round" class="hidden animate-slide-up space-y-5">
+            <!-- Top HUD: Timer & Submission Counter -->
+            <div class="flex items-center justify-between gap-4 glass-panel px-5 py-3.5 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <div id="timer-ring" class="w-11 h-11 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center font-mono font-extrabold text-lg text-amber">
+                        25
+                    </div>
+                    <div>
+                        <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">Time Remaining</div>
+                        <div class="w-28 sm:w-40 h-1.5 bg-zinc-800 rounded-full overflow-hidden mt-1">
+                            <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-amber to-crimson transition-all duration-1000 ease-linear" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <div id="submission-counter-text" class="font-mono font-bold text-sm text-white">0 / 1 submitted</div>
+                        <div class="text-[11px] text-zinc-400">Round <span id="round-number-label">1</span></div>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-emerald/15 border border-emerald/30 flex items-center justify-center text-emerald">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenario Card -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-7 border-l-4 border-l-crimson relative overflow-hidden space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="scenario-category-tag" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-crimson/15 text-crimson border border-crimson/30">
+                        EXTREME ABSURDITY
+                    </span>
+                    <button id="btn-new-scenario" onclick="generateFreshScenario()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-amber border border-zinc-700/80 flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber"></i>
+                        <span>AI Remix Scenario</span>
+                    </button>
+                </div>
+
+                <h2 id="scenario-title" class="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
+                    Loading scenario...
+                </h2>
+                <p id="scenario-description" class="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                    Preparing your impending doom...
+                </p>
+            </div>
+
+            <!-- Player Survival Pitch Box -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <label for="pitch-textarea" class="text-xs font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                        <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-amber"></i>
+                        Your Survival Plan
+                    </label>
+                    <span id="char-counter" class="text-xs font-mono text-zinc-500">0 / 280</span>
+                </div>
+
+                <textarea id="pitch-textarea" rows="4" maxlength="280" 
+                    placeholder="Explain how you survive using sheer wit, questionable physics, or weaponized incompetence..."
+                    class="w-full p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800 focus:border-crimson text-white text-sm sm:text-base placeholder-zinc-600 focus:outline-none resize-none leading-relaxed transition-colors"
+                    oninput="updateCharCount()"></textarea>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="insertQuickIdea()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition-colors flex items-center justify-center gap-1.5">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber"></i>
+                        Panic Idea
+                    </button>
+
+                    <button id="btn-lock-pitch" onclick="lockInPitch()" class="w-full sm:w-auto flex-grow sm:flex-grow-0 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-crimson to-rose-600 hover:from-rose-500 hover:to-crimson text-white font-bold text-sm sm:text-base shadow-lg crimson-glow transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        Lock In Pitch
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. DELIBERATION SCREEN -->
+        <section id="screen-deliberation" class="hidden animate-fade-in text-center py-12 space-y-6 my-auto">
+            <div class="relative w-24 h-24 mx-auto">
+                <div class="absolute inset-0 rounded-3xl bg-crimson/20 animate-ping"></div>
+                <div class="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-zinc-900 to-zinc-950 border border-crimson/50 flex items-center justify-center shadow-2xl crimson-glow">
+                    <i data-lucide="gavel" class="w-11 h-11 text-crimson animate-gavel"></i>
+                </div>
+            </div>
+
+            <div class="space-y-2 max-w-md mx-auto">
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                    The Judge is deliberating...
+                </h2>
+                <p id="deliberation-subtext" class="text-sm sm:text-base text-zinc-400">
+                    Scoring creativity, logic, and sheer audacity.
+                </p>
+            </div>
+
+            <!-- Animated Progress Pills -->
+            <div class="flex items-center justify-center gap-2 pt-2">
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-zinc-900 border border-zinc-800 text-amber animate-pulse">
+                    Fact-checking physics
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-zinc-900 border border-zinc-800 text-crimson animate-pulse" style="animation-delay: 0.3s">
+                    Measuring audacity
+                </span>
+            </div>
+        </section>
+
+        <!-- 6. SCORECARD / VERDICT SCREEN -->
+        <section id="screen-verdict" class="hidden animate-slide-up space-y-6 pb-8">
+            <!-- Top Winner / Verdict Banner -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-7 border border-amber/30 bg-gradient-to-br from-zinc-900/95 via-zinc-900/90 to-amber/5 relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-amber">
+                            <i data-lucide="crown" class="w-4 h-4"></i>
+                            Official Court Verdict
+                        </div>
+                        <h2 id="verdict-headline" class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                            Judgment Delivered
+                        </h2>
+                        <p id="verdict-scenario-recap" class="text-xs sm:text-sm text-zinc-400 line-clamp-1">
+                            Scenario recap
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button onclick="shareScorecard()" class="px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-bold border border-zinc-700 flex items-center gap-2 transition-colors">
+                            <i data-lucide="share-2" class="w-4 h-4 text-amber"></i>
+                            Share Scorecard
+                        </button>
+                        <button onclick="nextRound()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-crimson to-rose-600 hover:from-rose-500 hover:to-crimson text-white text-xs sm:text-sm font-bold shadow-lg crimson-glow flex items-center gap-2 transition-all">
+                            Next Round
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Verdicts & Roasts List -->
+            <div id="verdict-cards-container" class="space-y-4">
+                <!-- Dynamically rendered verdict cards -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl mx-auto px-4 py-4 text-center text-xs text-zinc-600 font-mono">
+        VERDICT // AI PARTY & DAILY SURVIVAL • POWERED BY GROQ
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- How to Play Modal -->
+    <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 animate-slide-up">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                    <i data-lucide="scale" class="w-5 h-5 text-crimson"></i>
+                    Rules of Survival
+                </h3>
+                <button onclick="toggleHowToPlay()" class="text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <ul class="space-y-3 text-sm text-zinc-300">
+                <li class="flex gap-3">
+                    <span class="font-mono font-bold text-amber">01.</span>
+                    <span>You are dropped into an absurd, lethal, or deeply awkward crisis.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="font-mono font-bold text-crimson">02.</span>
+                    <span>Write a short pitch explaining how you survive before the clock hits zero.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="font-mono font-bold text-emerald">03.</span>
+                    <span>The AI Judge scores your <strong>Creativity</strong>, <strong>Logic</strong>, and <strong>Sheer Audacity</strong>—and publicly roasts your life choices.</span>
+                </li>
+            </ul>
+            <button onclick="toggleHowToPlay()" class="w-full py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm transition-colors">
+                Got It, Let Me Survive
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & CONFIGURATION
+        // ==========================================
+        const SCENARIO_LIBRARY = [
+            {
+                category: "CORPORATE APOCALYPSE",
+                title: "The Accidental Reply-All Mutiny",
+                description: "You accidentally hit 'Reply All' to all 14,000 employees calling the CEO's new AI strategy 'a toaster taped to a spreadsheet.' The CEO is walking toward your glass cubicle right now with HR and a sword. How do you survive?"
+            },
+            {
+                category: "NATURE GONE WRONG",
+                title: "Trapped in an IKEA After Hours with Sentient Mannequins",
+                description: "The store lights go red. The display mannequins are armed with Allen wrenches and blocking the exit. You only have a bag of frozen Swedish meatballs, a half-assembled Billy bookcase, and a yellow shopping bag. Survive until 6 AM."
+            },
+            {
+                category: "SCI-FI ABSURDITY",
+                title: "Alien Abduction Talent Show",
+                description: "Zorgon warlords abduct you and announce Earth will be vaporized unless you impress them in 30 seconds. They have already seen magic tricks and beatboxing, and they hated both. What is your play?"
+            },
+            {
+                category: "CULINARY CRISIS",
+                title: "Gordon Ramsay's Haunted Diner",
+                description: "You lied on your resume to become head chef at a Michelin-star restaurant. Gordon Ramsay demands an original signature dish in 3 minutes, and the walk-in freezer only contains mayo, gummy worms, and a single pigeon."
+            },
+            {
+                category: "TIME TRAVEL PARADOX",
+                title: "Medieval Court Jester Emergency",
+                description: "Your time machine broke in 1347 AD. The King thinks you're a witch because your phone flashlight turned on, and he's ordered the executioner to warm up the axe. Convince him you're a divine wizard using only what's in your pockets."
+            },
+            {
+                category: "HIGH-STAKES AWKWARDNESS",
+                title: "Elevator Stuck with Your Ex and a Live Grizzly Bear",
+                description: "The elevator cables snap between floors 42 and 43. Emergency brakes hold, trapping you with your most bitter ex-partner and an escaped circus grizzly bear wearing a tiny fez. Establish peace and survive."
+            }
+        ];
+
+        const BOT_PERSONAS = [
+            { name: "ChaosGremlin", style: "unhinged, weaponizes duct tape and gaslighting" },
+            { name: "ProfessorPanic", style: "overly academic, cites fake physics laws" },
+            { name: "SneakySteve", style: "cowardly, immediately throws someone else under the bus" },
+            { name: "DramaQueen99", style: "fakes a medical emergency or starts a musical number" }
+        ];
+
+        const RANDOM_NICKNAMES = [
+            "CaptainPanic", "ToasterWizard", "RaccoonCEO", "VelcroNinja", 
+            "MildlyFeral", "SirBluffALot", "GlitchGoblin", "SnackBandit"
+        ];
+
+        const PANIC_IDEAS = [
+            "I aggressively T-pose to assert dominance and confuse their threat-detection instincts.",
+            "I pretend to be an undercover health inspector and start aggressively taking notes on a napkin.",
+            "I challenge the biggest threat to a high-stakes game of rock-paper-scissors for my freedom.",
+            "I fake a dramatic Victorian fainting spell and hope everyone feels too awkward to finish me off."
+        ];
+
+        let state = {
+            mode: 'solo', // 'solo' | 'party'
+            nickname: 'Survivor',
+            roomCode: 'VRD842',
+            isHost: true,
+            roundDuration: 25,
+            timeLeft: 25,
+            timerInterval: null,
+            roundNumber: 1,
+            scenarioIndex: 0,
+            currentScenario: SCENARIO_LIBRARY[0],
+            players: [],
+            pitchLocked: false,
+            lastResults: [],
+            socket: null
+        };
+
+        // Initialize icons on load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            fetch('/api/health')
+                .then((response) => response.ok ? response.json() : null)
+                .then((health) => {
+                    if (!health) return;
+                    const badge = document.getElementById('ai-status-badge');
+                    if (!health.ai_configured) {
+                        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber"></span> Backup Judge Mode';
+                        badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber/10 border border-amber/30 text-amber text-xs font-mono font-bold uppercase tracking-widest';
+                    }
+                })
+                .catch(() => {});
+            // Check URL hash for room code simulation
+            const hash = window.location.hash.replace('#', '');
+            if (hash.startsWith('room=')) {
+                const code = hash.split('=')[1]?.toUpperCase().slice(0, 4);
+                if (code) {
+                    document.getElementById('quick-room-code').value = code;
+                }
+            }
+        });
+
+        // ==========================================
+        // NAVIGATION & SCREEN MANAGEMENT
+        // ==========================================
+        function showScreen(screenId) {
+            const screens = ['screen-landing', 'screen-nickname', 'screen-lobby', 'screen-round', 'screen-deliberation', 'screen-verdict'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        function goHome() {
+            clearInterval(state.timerInterval);
+            if (state.socket) {
+                state.socket.close();
+                state.socket = null;
+            }
+            state.mode = 'solo';
+            document.getElementById('header-mode-badge').classList.add('hidden');
+            showScreen('screen-landing');
+        }
+
+        function toggleHowToPlay() {
+            const modal = document.getElementById('modal-howto');
+            modal.classList.toggle('hidden');
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'border-zinc-700 bg-zinc-900 text-white',
+                success: 'border-emerald/50 bg-zinc-900 text-emerald',
+                warn: 'border-amber/50 bg-zinc-900 text-amber',
+                error: 'border-crimson/50 bg-zinc-900 text-crimson'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-slide-up ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // NICKNAME & ROOM ENTRY FLOW
+        // ==========================================
+        function openNicknameModal(mode, prefillCode = '') {
+            state.mode = mode;
+            const label = document.getElementById('nickname-mode-label');
+            const codeWrapper = document.getElementById('room-code-input-wrapper');
+            const btnText = document.getElementById('enter-room-btn-text');
+
+            if (mode === 'solo') {
+                label.textContent = 'DAILY SOLO CHALLENGE';
+                label.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber/15 text-amber border border-amber/30';
+                codeWrapper.classList.add('hidden');
+                btnText.textContent = 'Start Solo Challenge';
+            } else if (prefillCode) {
+                label.textContent = 'JOINING PARTY ROOM';
+                label.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald/15 text-emerald border border-emerald/30';
+                codeWrapper.classList.remove('hidden');
+                document.getElementById('modal-room-code').value = prefillCode;
+                btnText.textContent = 'Join Room';
+            } else {
+                label.textContent = 'CREATE PARTY ROOM';
+                label.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-crimson/15 text-crimson border border-crimson/30';
+                codeWrapper.classList.add('hidden');
+                btnText.textContent = 'Spin Up Lobby';
+            }
+
+            if (!document.getElementById('player-nickname-input').value) {
+                randomizeNickname();
+            }
+
+            showScreen('screen-nickname');
+            setTimeout(() => document.getElementById('player-nickname-input').focus(), 100);
+        }
+
+        function joinWithCode() {
+            const raw = document.getElementById('quick-room-code').value.trim().toUpperCase();
+            if (!raw) {
+                showToast('Enter a room code first!', 'warn');
+                return;
+            }
+            openNicknameModal('party', raw);
+        }
+
+        function randomizeNickname() {
+            const pick = RANDOM_NICKNAMES[Math.floor(Math.random() * RANDOM_NICKNAMES.length)];
+            document.getElementById('player-nickname-input').value = pick;
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            let code = '';
+            for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        async function confirmNickname() {
+            const inputName = document.getElementById('player-nickname-input').value.trim();
+            state.nickname = inputName || 'AnonymousSurvivor';
+            state.roundNumber = 1;
+
+            const badge = document.getElementById('header-mode-badge');
+            badge.classList.remove('hidden');
+
+            if (state.mode === 'solo') {
+                badge.textContent = 'DAILY SOLO';
+                state.players = [{ id: 'me', name: state.nickname, isBot: false, isHost: true, score: 0 }];
+                await startRound();
+            } else {
+                const joiningCode = document.getElementById('modal-room-code').value.trim().toUpperCase();
+                const isJoining = !document.getElementById('room-code-input-wrapper').classList.contains('hidden') && joiningCode;
+                if (!isJoining) {
+                    try {
+                        const response = await fetch('/api/create-room', { method: 'POST' });
+                        if (!response.ok) throw new Error('Could not create a room');
+                        const data = await response.json();
+                        state.roomCode = data.room_code;
+                        state.isHost = true;
+                    } catch (error) {
+                        showToast(error.message, 'error');
+                        return;
+                    }
+                } else {
+                    state.roomCode = joiningCode;
+                    state.isHost = false;
+                }
+                badge.textContent = `ROOM // ${state.roomCode}`;
+                state.players = [{ id: 'me', name: state.nickname, isBot: false, isHost: state.isHost, score: 0 }];
+                connectPartySocket();
+            }
+        }
+
+        // ==========================================
+        // PARTY LOBBY LOGIC
+        // ==========================================
+        function setupLobbyUI() {
+            document.getElementById('lobby-room-code').textContent = state.roomCode;
+            document.getElementById('lobby-share-url').textContent = `${window.location.host}/#room=${state.roomCode}`;
+            updateLobbyHostState();
+            renderLobbyPlayers();
+        }
+
+        function connectPartySocket() {
+            setupLobbyUI();
+            showScreen('screen-lobby');
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            state.socket = new WebSocket(`${protocol}//${window.location.host}/ws/${state.roomCode}/${encodeURIComponent(state.nickname)}`);
+
+            state.socket.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                if (message.type === 'LOBBY_UPDATE') {
+                    state.isHost = message.host === state.nickname;
+                    state.players = message.players.map((name) => ({
+                        id: name === state.nickname ? 'me' : `player-${name}`,
+                        name,
+                        isBot: false,
+                        isHost: name === message.host,
+                        score: message.scores?.[name] || 0,
+                    }));
+                    updateLobbyHostState();
+                    renderLobbyPlayers();
+                } else if (message.type === 'ROUND_STARTED') {
+                    state.currentScenario = {
+                        category: 'PARTY SURVIVAL',
+                        title: 'The Court Is Convening',
+                        description: message.scenario,
+                    };
+                    state.roundDuration = message.duration || 25;
+                    state.timeLeft = state.roundDuration;
+                    renderScenario();
+                    preparePitchScreen();
+                } else if (message.type === 'PLAYER_SUBMITTED') {
+                    updateSubmissionCounter(message.submitted_count);
+                } else if (message.type === 'JUDGING_STARTED') {
+                    clearInterval(state.timerInterval);
+                    showScreen('screen-deliberation');
+                } else if (message.type === 'VERDICT_READY') {
+                    renderBackendVerdict(JSON.parse(message.judgment));
+                }
+            };
+
+            state.socket.onerror = () => showToast('Could not maintain the room connection.', 'error');
+            state.socket.onclose = (event) => {
+                if (event.code === 4004) showToast('That room does not exist.', 'error');
+                if (event.code === 4002) showToast('That room is full.', 'warn');
+            };
+        }
+
+        function updateLobbyHostState() {
+            const hostAction = document.getElementById('lobby-host-action');
+            const guestWait = document.getElementById('lobby-guest-waiting');
+
+            if (state.isHost) {
+                hostAction.classList.remove('hidden');
+                guestWait.classList.add('hidden');
+            } else {
+                hostAction.classList.add('hidden');
+                guestWait.classList.remove('hidden');
+            }
+        }
+
+        function setRoundDuration(seconds) {
+            state.roundDuration = seconds;
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                if (parseInt(btn.dataset.dur) === seconds) {
+                    btn.className = 'dur-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-crimson text-white';
+                } else {
+                    btn.className = 'dur-btn px-2.5 py-1 rounded-lg font-mono font-bold bg-zinc-800 text-zinc-400 hover:text-white';
+                }
+            });
+            showToast(`Round timer set to ${seconds}s`, 'info');
+        }
+
+        function addSimulatedBot(silent = false) {
+            if (state.players.length >= 8) {
+                if (!silent) showToast('Lobby is full (8/8 players)', 'warn');
+                return;
+            }
+            const usedNames = new Set(state.players.map(p => p.name));
+            const available = BOT_PERSONAS.filter(b => !usedNames.has(b.name));
+            const pick = available.length > 0 
+                ? available[Math.floor(Math.random() * available.length)]
+                : { name: `Survivor_${Math.floor(10 + Math.random() * 89)}`, style: 'chaotic improviser' };
+
+            state.players.push({
+                id: 'bot_' + Date.now() + Math.random(),
+                name: pick.name,
+                persona: pick.style,
+                isBot: true,
+                isHost: false,
+                score: 0
+            });
+            renderLobbyPlayers();
+            if (!silent) showToast(`${pick.name} joined the lobby!`, 'success');
+        }
+
+        function removePlayer(id) {
+            state.players = state.players.filter(p => p.id !== id);
+            renderLobbyPlayers();
+        }
+
+        function renderLobbyPlayers() {
+            const list = document.getElementById('lobby-players-list');
+            document.getElementById('lobby-player-count').textContent = state.players.length;
+
+            list.innerHTML = state.players.map(p => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-950/90 border ${p.id === 'me' ? 'border-crimson/50' : 'border-zinc-800/90'}">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl ${p.id === 'me' ? 'bg-crimson/20 text-crimson' : 'bg-zinc-800 text-zinc-300'} flex items-center justify-center font-display font-bold text-sm">
+                            ${p.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white flex items-center gap-1.5">
+                                ${escapeHtml(p.name)}
+                                ${p.id === 'me' ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-crimson/20 text-crimson">YOU</span>' : ''}
+                                ${p.isBot ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber/15 text-amber">BOT</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-zinc-500 font-mono">
+                                ${p.isHost ? 'Room Host' : 'Ready'}
+                            </div>
+                        </div>
+                    </div>
+                    ${p.isBot ? `
+                        <button onclick="removePlayer('${p.id}')" class="p-1.5 text-zinc-500 hover:text-crimson transition-colors" title="Kick Bot">
+                            <i data-lucide="user-minus" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function copyInviteLink() {
+            const shareText = `Join my VERDICT survival room! Code: ${state.roomCode} — ${window.location.href.split('#')[0]}#room=${state.roomCode}`;
+            const temp = document.createElement('textarea');
+            temp.value = shareText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Invite link copied to clipboard!', 'success');
+        }
+
+        // ==========================================
+        // ACTIVE ROUND & SCENARIO GENERATION
+        // ==========================================
+        async function startRound() {
+            state.pitchLocked = false;
+            state.timeLeft = state.roundDuration;
+            document.getElementById('round-number-label').textContent = state.roundNumber;
+
+            if (state.mode === 'solo') {
+                try {
+                    const response = await fetch('/api/daily-scenario');
+                    if (!response.ok) throw new Error("Could not load today's scenario");
+                    const data = await response.json();
+                    state.currentScenario = {
+                        category: 'DAILY SURVIVAL',
+                        title: 'Today’s Challenge',
+                        description: data.scenario,
+                    };
+                } catch (error) {
+                    state.currentScenario = SCENARIO_LIBRARY[state.scenarioIndex % SCENARIO_LIBRARY.length];
+                    showToast(error.message, 'warn');
+                }
+                state.scenarioIndex++;
+                renderScenario();
+                preparePitchScreen();
+                return;
+            }
+
+            if (state.socket?.readyState === WebSocket.OPEN) {
+                state.socket.send(JSON.stringify({ type: 'START_ROUND' }));
+            } else {
+                showToast('The party room is not connected.', 'error');
+            }
+        }
+
+        function preparePitchScreen() {
+            document.getElementById('round-number-label').textContent = state.roundNumber;
+            renderScenario();
+
+            // Reset textarea & button
+            const textarea = document.getElementById('pitch-textarea');
+            textarea.value = '';
+            textarea.disabled = false;
+            updateCharCount();
+
+            const lockBtn = document.getElementById('btn-lock-pitch');
+            lockBtn.disabled = false;
+            lockBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> Lock In Pitch`;
+            lockBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+
+            updateSubmissionCounter(0);
+            showScreen('screen-round');
+            startCountdown();
+        }
+
+        function renderScenario() {
+            document.getElementById('scenario-category-tag').textContent = state.currentScenario.category;
+            document.getElementById('scenario-title').textContent = state.currentScenario.title;
+            document.getElementById('scenario-description').textContent = state.currentScenario.description;
+        }
+
+        async function generateFreshScenario() {
+            const btn = document.getElementById('btn-new-scenario');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-amber animate-spin"></i><span>Cooking Doom...</span>`;
+            lucide.createIcons();
+
+            try {
+                const response = await fetch('/api/scenario-remix', { method: 'POST' });
+                if (!response.ok) throw new Error('The AI scenario service is unavailable');
+                const parsed = await response.json();
+                if (parsed.title && parsed.description && parsed.category) {
+                    state.currentScenario = {
+                        category: (parsed.category || 'AI SPECIAL').toUpperCase(),
+                        title: parsed.title,
+                        description: parsed.description
+                    };
+                    renderScenario();
+                    showToast('Fresh AI scenario generated!', 'success');
+                } else {
+                    throw new Error('Invalid scenario format');
+                }
+            } catch (e) {
+                // Fallback to next library item smoothly
+                state.currentScenario = SCENARIO_LIBRARY[state.scenarioIndex % SCENARIO_LIBRARY.length];
+                state.scenarioIndex++;
+                renderScenario();
+                showToast('Loaded new scenario from vault!', 'info');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber"></i><span>AI Remix Scenario</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('pitch-textarea').value.length;
+            document.getElementById('char-counter').textContent = `${len} / 280`;
+        }
+
+        function insertQuickIdea() {
+            if (state.pitchLocked) return;
+            const idea = PANIC_IDEAS[Math.floor(Math.random() * PANIC_IDEAS.length)];
+            const ta = document.getElementById('pitch-textarea');
+            ta.value = idea;
+            updateCharCount();
+        }
+
+        function updateSubmissionCounter(submittedCount) {
+            const total = state.players.length;
+            document.getElementById('submission-counter-text').textContent = `${submittedCount} / ${total} submitted`;
+        }
+
+        function startCountdown() {
+            clearInterval(state.timerInterval);
+            const ring = document.getElementById('timer-ring');
+            const bar = document.getElementById('timer-progress-bar');
+
+            ring.textContent = state.timeLeft;
+            bar.style.width = '100%';
+            ring.classList.remove('text-crimson', 'border-crimson');
+            ring.classList.add('text-amber', 'border-zinc-800');
+
+            // Simulate bots submitting gradually during the countdown
+            const botCount = state.players.filter(p => p.isBot).length;
+            let simulatedBotsDone = 0;
+
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                ring.textContent = Math.max(0, state.timeLeft);
+                const pct = Math.max(0, (state.timeLeft / state.roundDuration) * 100);
+                bar.style.width = `${pct}%`;
+
+                if (state.timeLeft <= 7) {
+                    ring.classList.remove('text-amber', 'border-zinc-800');
+                    ring.classList.add('text-crimson', 'border-crimson');
+                }
+
+                // Increment simulated bot submissions
+                if (botCount > 0 && simulatedBotsDone < botCount && Math.random() > 0.45) {
+                    simulatedBotsDone++;
+                    updateSubmissionCounter((state.pitchLocked ? 1 : 0) + simulatedBotsDone);
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    if (!state.pitchLocked) {
+                        lockInPitch(true);
+                    }
+                }
+            }, 1000);
+        }
+
+        async function lockInPitch(autoSubmitted = false) {
+            if (state.pitchLocked) return;
+            state.pitchLocked = true;
+            clearInterval(state.timerInterval);
+
+            const textarea = document.getElementById('pitch-textarea');
+            let userPitch = textarea.value.trim();
+            if (!userPitch) {
+                userPitch = autoSubmitted 
+                    ? "I froze like a fainting goat and hoped the danger was vision-based like a T-Rex."
+                    : "I confidently improvise nonsense until everyone leaves me alone.";
+                textarea.value = userPitch;
+            }
+
+            textarea.disabled = true;
+            const lockBtn = document.getElementById('btn-lock-pitch');
+            lockBtn.disabled = true;
+            lockBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Pitch Locked`;
+            lockBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            updateSubmissionCounter(state.players.length);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                showScreen('screen-deliberation');
+                if (state.mode === 'solo') {
+                    evaluateAllPitches(userPitch);
+                } else if (state.socket?.readyState === WebSocket.OPEN) {
+                    state.socket.send(JSON.stringify({ type: 'SUBMIT_PITCH', pitch: userPitch }));
+                }
+            }, 500);
+        }
+
+        // ==========================================
+        // ==========================================
+        async function evaluateAllPitches(userPitch) {
+            try {
+                const response = await fetch('/api/daily-solo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pitch: userPitch }),
+                });
+                if (!response.ok) throw new Error('The Judge could not process the pitch');
+                const data = await response.json();
+                renderBackendVerdict(JSON.parse(data.judgment));
+            } catch (error) {
+                showToast(error.message, 'error');
+                const fallbackResults = generateFallbackVerdicts([
+                    { id: 'me', name: state.nickname, isBot: false, pitch: userPitch },
+                ]);
+                state.lastResults = fallbackResults;
+                renderVerdictScreen(fallbackResults);
+            }
+        }
+
+        function renderBackendVerdict(judgment) {
+            const results = (judgment.results || []).map((result) => {
+                const score = Math.max(1, Math.min(100, Number(result.score) || 50));
+                const totalScore = Math.max(1, Math.min(30, Math.round(score * 0.3)));
+                return {
+                    name: result.player_name,
+                    pitch: result.pitch || '',
+                    status: result.survived ? 'SURVIVED' : 'ELIMINATED',
+                    creativity: Math.max(1, Math.min(10, Math.round(score / 10))),
+                    logic: Math.max(1, Math.min(10, Math.round(score / 11))),
+                    audacity: Math.max(1, Math.min(10, Math.round(score / 9))),
+                    totalScore,
+                    roast: result.roast || judgment.judge_summary,
+                };
+            }).sort((a, b) => b.totalScore - a.totalScore);
+
+            if (!results.length) {
+                showToast('The Judge returned no players.', 'error');
+                return;
+            }
+            state.lastResults = results;
+            state.currentScenario = {
+                category: state.mode === 'solo' ? 'DAILY SURVIVAL' : 'PARTY SURVIVAL',
+                title: judgment.winner_name ? `${judgment.winner_name} Wins` : 'Official Verdict',
+                description: judgment.judge_summary || state.currentScenario.description,
+            };
+            document.getElementById('verdict-headline').textContent =
+                state.mode === 'solo'
+                    ? (results[0].status === 'SURVIVED' ? 'Verdict: Survived' : 'Verdict: Eliminated')
+                    : `${judgment.winner_name || results[0].name} Wins the Round!`;
+            document.getElementById('verdict-scenario-recap').textContent = judgment.judge_summary || '';
+            renderVerdictScreen(results);
+        }
+
+        function generateFallbackVerdicts(participants) {
+            const botPitches = [
+                "I aggressively recite the entire Wikipedia page for drywall until the threat leaves out of sheer boredom.",
+                "I duct-tape two chairs to my feet and claim I am the regional safety inspector.",
+                "I immediately blame the person standing next to me and sprint toward the nearest snack bar."
+            ];
+            const roasts = [
+                "Somehow your weaponized stupidity looped all the way back around to genius. Physics is crying, but you're alive.",
+                "Bold strategy, zero survival instincts. You lasted approximately four seconds before becoming a cautionary tale.",
+                "The Judge respects the sheer audacity, even if your plan violates three international treaties and basic common sense."
+            ];
+
+            return participants.map((p, idx) => {
+                const pitch = p.isBot ? botPitches[idx % botPitches.length] : p.pitch;
+                const c = Math.floor(5 + Math.random() * 5);
+                const l = Math.floor(3 + Math.random() * 6);
+                const a = Math.floor(6 + Math.random() * 5);
+                const total = c + l + a;
+                return {
+                    name: p.name,
+                    pitch,
+                    status: total >= 21 ? 'SURVIVED' : (total >= 16 ? 'BARELY MADE IT' : 'ELIMINATED'),
+                    creativity: c,
+                    logic: l,
+                    audacity: a,
+                    totalScore: total,
+                    roast: roasts[idx % roasts.length]
+                };
+            }).sort((a, b) => b.totalScore - a.totalScore);
+        }
+
+        function clampScore(val) {
+            const n = Number(val);
+            if (isNaN(n)) return 5;
+            return Math.max(1, Math.min(10, Math.round(n)));
+        }
+
+        // ==========================================
+        // RENDER SCORECARD / VERDICT SCREEN
+        // ==========================================
+        function renderVerdictScreen(results) {
+            const winner = results[0];
+            document.getElementById('verdict-headline').textContent = 
+                results.length > 1 ? `${winner.name} Wins Round ${state.roundNumber}!` : `Verdict: ${winner.status}`;
+            document.getElementById('verdict-scenario-recap').textContent = 
+                `Scenario: ${state.currentScenario.title}`;
+
+            const container = document.getElementById('verdict-cards-container');
+            container.innerHTML = results.map((r, index) => {
+                const isWinner = index === 0;
+                const isMe = r.name === state.nickname;
+
+                let statusBadge = '';
+                if (r.status === 'SURVIVED') {
+                    statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-emerald/15 text-emerald border border-emerald/40">SURVIVED</span>`;
+                } else if (r.status === 'BARELY MADE IT') {
+                    statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-amber/15 text-amber border border-amber/40">BARELY MADE IT</span>`;
+                } else {
+                    statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-crimson/15 text-crimson border border-crimson/40">ELIMINATED</span>`;
+                }
+
+                return `
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 border ${isWinner ? 'border-amber/50 amber-glow' : 'border-zinc-800/90'} space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg ${isWinner ? 'bg-amber text-obsidian' : 'bg-zinc-800 text-zinc-300'} font-mono font-extrabold text-xs flex items-center justify-center">
+                                #${index + 1}
+                            </span>
+                            <span class="font-display font-bold text-lg text-white">${escapeHtml(r.name)}</span>
+                            ${isMe ? '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-crimson/20 text-crimson">YOU</span>' : ''}
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            ${statusBadge}
+                            <span class="font-mono font-extrabold text-base text-white bg-zinc-950 px-3 py-1 rounded-xl border border-zinc-800">
+                                ${r.totalScore}<span class="text-xs text-zinc-500">/30</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Player's Pitch Quote -->
+                    <div class="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 text-xs sm:text-sm text-zinc-300 italic">
+                        "${escapeHtml(r.pitch)}"
+                    </div>
+
+                    <!-- AI Judge Roast -->
+                    <div class="space-y-1">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-crimson font-bold flex items-center gap-1.5">
+                            <i data-lucide="gavel" class="w-3.5 h-3.5"></i>
+                            The Judge's Verdict
+                        </div>
+                        <p class="text-sm sm:text-base text-zinc-100 leading-relaxed">
+                            ${escapeHtml(r.roast)}
+                        </p>
+                    </div>
+
+                    <!-- 3-Axis Score Bars -->
+                    <div class="grid grid-cols-3 gap-3 pt-2 border-t border-zinc-800/80">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-zinc-400 mb-1">
+                                <span>CREATIVITY</span>
+                                <span class="text-white font-bold">${r.creativity}/10</span>
+                            </div>
+                            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber" style="width: ${r.creativity * 10}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-zinc-400 mb-1">
+                                <span>LOGIC</span>
+                                <span class="text-white font-bold">${r.logic}/10</span>
+                            </div>
+                            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald" style="width: ${r.logic * 10}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-zinc-400 mb-1">
+                                <span>AUDACITY</span>
+                                <span class="text-white font-bold">${r.audacity}/10</span>
+                            </div>
+                            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-crimson" style="width: ${r.audacity * 10}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            showScreen('screen-verdict');
+
+            if (winner.status !== 'ELIMINATED' && typeof confetti === 'function') {
+                confetti({
+                    particleCount: 65,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#ff2a5f', '#ffb703', '#10b981']
+                });
+            }
+        }
+
+        function shareScorecard() {
+            if (!state.lastResults.length) return;
+            const myResult = state.lastResults.find(r => r.name === state.nickname) || state.lastResults[0];
+            const summary = [
+                `⚖️ VERDICT — Round ${state.roundNumber}`,
+                `🔥 Scenario: ${state.currentScenario.title}`,
+                `💀 Status: ${myResult.status} (${myResult.totalScore}/30)`,
+                `🎨 Creativity: ${myResult.creativity}/10 | 🧠 Logic: ${myResult.logic}/10 | ⚡ Audacity: ${myResult.audacity}/10`,
+                `💬 AI Roast: "${myResult.roast}"`
+            ].join('\n');
+
+            const temp = document.createElement('textarea');
+            temp.value = summary;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Scorecard copied! Paste it in group chat.', 'success');
+        }
+
+        function nextRound() {
+            state.roundNumber++;
+            startRound();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
 </body>
 </html>

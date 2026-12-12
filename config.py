@@ -2,8 +2,16 @@ import os
 
 APP_TITLE = os.getenv("GAME_TITLE", "VERDICT")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
-ROUND_DURATION_SECONDS = int(os.getenv("ROUND_DURATION_SECONDS", "25"))
-SOLO_DURATION_SECONDS = int(os.getenv("SOLO_DURATION_SECONDS", "30"))
+def _bounded_int(name: str, default: int, minimum: int, maximum: int) -> int:
+    try:
+        value = int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        value = default
+    return max(minimum, min(maximum, value))
+
+
+ROUND_DURATION_SECONDS = _bounded_int("ROUND_DURATION_SECONDS", 25, 5, 300)
+SOLO_DURATION_SECONDS = _bounded_int("SOLO_DURATION_SECONDS", 30, 5, 300)
 DAY_EPOCH_OFFSET = int(os.getenv("DAY_EPOCH_OFFSET", "739000"))
 
 SCENARIOS = [
