@@ -64,6 +64,15 @@ class ScenarioPayload(StrictBaseModel):
     description: str
 
 
+JUDGE_PERSONAS = {
+    "ramsay": "Ruthless Gordon Ramsay-style judge: sharp, impatient, culinary disasters get no mercy.",
+    "victorian": "Overly dramatic Victorian aristocrat: formal, theatrical, and witheringly eloquent.",
+    "genz": "Gen-Z doomscroller judge: internet-native, fast, unserious, but surgically accurate.",
+    "conspiracy": "Conspiracy theorist judge: distrustful of every plan, finds hidden agendas in everything.",
+    "default": "Savage, hilarious, high-energy game show judge.",
+}
+
+
 def build_strict_schema(model_cls: type[BaseModel]) -> dict:
     """Convert a Pydantic model into a Groq-compatible strict JSON Schema."""
     schema = model_cls.model_json_schema()
@@ -99,6 +108,9 @@ class Room:
         self.scenario: str = ""
         self.submissions: Dict[str, str] = {}
         self.scores: Dict[str, int] = {}
+        self.judge_persona: str = "default"
+        self.wagers: Dict[str, int] = {}
+        self.used_cards: Dict[str, set] = {}
 
     async def broadcast(self, payload: dict):
         dead = []
@@ -126,7 +138,11 @@ def get_daily_scenario() -> tuple[str, int]:
     return SCENARIOS[ordinal % len(SCENARIOS)], ordinal - DAY_EPOCH_OFFSET
 
 
-async def run_ai_judge(scenario: str, submissions: Dict[str, str]) -> str:
+async def run_ai_judge(
+    scenario: str,
+    submissions: Dict[str, str],
+    judge_persona: str = "default",
+) -> str:
     formatted_pitches = "\n".join(
         [f'- {name}: "{pitch}"' for name, pitch in submissions.items()]
     )
@@ -143,7 +159,13 @@ Roast weak excuses mercilessly (keep it PG-13 and fun), praise clever ones, and 
         completion = get_groq_client().chat.completions.create(
             model=GROQ_MODEL,
             messages=[
-                {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
+                {
+                    "role": "system",
+                    "content": (
+                        f"{JUDGE_SYSTEM_PROMPT} Judge persona: "
+                        f"{JUDGE_PERSONAS.get(judge_persona, JUDGE_PERSONAS['default'])}"
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
             response_format={
@@ -298,15 +320,56 @@ async def websocket_endpoint(websocket: WebSocket, room_code: str, nickname: str
             data = await websocket.receive_json()
             action = data.get("type")
 
-            if action == "START_ROUND" and nickname == room.host:
+            if action == "SET_PERSONA" and nickname == room.host:
+                persona = str(data.get("persona", "default"))
+                room.judge_persona = persona if persona in JUDGE_PERSONAS else "default"
+                await room.broadcast(
+                    {"type": "PERSONA_UPDATED", "persona": room.judge_persona}
+                )
+
+            elif action == "TYPING_STATUS":
+                await room.broadcast(
+                    {
+                        "type": "TYPING_STATUS",
+                        "player": nickname,
+                        "status": str(data.get("status", ""))
+                        [:80],
+                    }
+                )
+
+            elif action == "PLAY_CARD" and room.state == "PITCHING":
+                card = str(data.get("card", ""))
+                used = room.used_cards.setdefault(nickname, set())
+                if card not in used:
+                    used.add(card)
+                    target = str(data.get("target", "")).strip()
+                    await room.broadcast(
+                        {
+                            "type": "CARD_PLAYED",
+                            "player": nickname,
+                            "target": target,
+                            "card": card,
+                        }
+                    )
+
+            elif action == "DOUBLE_BET" and room.state == "PITCHING":
+                wager = max(1, min(100, int(data.get("wager", 25))))
+                room.wagers[nickname] = wager
+                await room.broadcast(
+                    {"type": "BET_LOCKED", "player": nickname}
+                )
+
+            elif action == "START_ROUND" and nickname == room.host:
                 room.state = "PITCHING"
                 room.submissions = {}
+                room.wagers = {}
                 room.scenario = random.choice(SCENARIOS)
                 await room.broadcast(
                     {
                         "type": "ROUND_STARTED",
                         "scenario": room.scenario,
                         "duration": ROUND_DURATION_SECONDS,
+                        "persona": room.judge_persona,
                     }
                 )
 
@@ -323,8 +386,44 @@ async def websocket_endpoint(websocket: WebSocket, room_code: str, nickname: str
                 if len(room.submissions) >= len(room.players):
                     room.state = "JUDGING"
                     await room.broadcast({"type": "JUDGING_STARTED"})
-                    judgment_json = await run_ai_judge(room.scenario, room.submissions)
+                    judgment_json = await run_ai_judge(
+                        room.scenario,
+                        room.submissions,
+                        room.judge_persona,
+                    )
                     room.state = "VERDICT"
+                    judgment = json.loads(judgment_json)
+                    scores = [int(item["score"]) for item in judgment["results"]]
+                    average = sum(scores) / len(scores) if scores else 0
+                    top_score = max(scores) if scores else 0
+                    leaders = [
+                        item["player_name"]
+                        for item in judgment["results"]
+                        if int(item["score"]) == top_score
+                    ]
+                    if len(leaders) > 1:
+                        await room.broadcast(
+                            {
+                                "type": "CROSS_EXAM",
+                                "players": leaders,
+                                "duration": 10,
+                            }
+                        )
+
+                    for item in judgment["results"]:
+                        name = item["player_name"]
+                        if name not in room.wagers:
+                            continue
+                        wager = room.wagers[name]
+                        won = int(item["score"]) >= average
+                        room.scores[name] = max(
+                            0,
+                            room.scores.get(name, 0)
+                            + (wager if won else -wager),
+                        )
+                        item["wager_result"] = "WON" if won else "LOST"
+                        item["wager_amount"] = wager
+                    judgment_json = json.dumps(judgment)
                     await room.broadcast(
                         {
                             "type": "VERDICT_READY",
